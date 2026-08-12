@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniMart | Simple E-commerce Store</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f3f3f3; color: #1b1b1b; }
+    header { background: #131921; color: white; padding: 14px max(5%, 24px); display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .brand { font-size: 25px; font-weight: 800; color: #ffb000; }.brand span{color:#fff}
+    .search { flex: 1; min-width: 220px; display:flex; }.search input { width:100%; padding:11px; border:0; border-radius:5px 0 0 5px; font-size:15px; }.search button{border:0;padding:0 18px;background:#ffb000;cursor:pointer;border-radius:0 5px 5px 0}
+    .nav-btn { background:transparent; color:white; border:0; cursor:pointer; font-size:14px; }
+    main { max-width: 1180px; margin: 28px auto; padding: 0 20px; }.hero { background: linear-gradient(115deg,#dcedff,#fff2ca); padding:28px; border-radius:12px; margin-bottom:25px; }.hero h1{margin:0 0 9px}.hero p{margin:0;color:#444}
+    .layout { display:grid; grid-template-columns: 1fr 320px; gap:24px; }.products { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
+    .card { background:white; padding:14px; border-radius:10px; box-shadow:0 2px 8px #00000012; }.card img{width:100%;height:165px;object-fit:cover;border-radius:7px}.card h3{margin:12px 0 5px}.card p{font-size:13px;color:#555;height:32px}.price{font-weight:bold;font-size:19px}.card button,.primary { background:#ffd814;border:1px solid #f0bd00;border-radius:18px;padding:9px 13px;cursor:pointer;margin-top:11px; width:100%; }
+    .cart { background:white; padding:18px; border-radius:10px; height:max-content; box-shadow:0 2px 8px #00000012; position:sticky;top:12px }.cart h2{margin-top:0}.cart-item{display:flex;gap:9px;border-bottom:1px solid #eee;padding:10px 0;font-size:14px}.cart-item img{width:45px;height:45px;object-fit:cover}.cart-item div{flex:1}.remove{background:none;border:0;color:#b12704;cursor:pointer;padding:0}.total{font-size:19px;font-weight:bold;margin:15px 0}.empty{color:#666;font-size:14px}
+    dialog { border:0; border-radius:10px; width:min(420px,90%); box-shadow:0 5px 30px #0008; padding:24px; }dialog::backdrop{background:#0008} label{display:block;margin-top:12px;font-size:14px;font-weight:bold} input{width:100%;padding:10px;border:1px solid #aaa;border-radius:5px;margin-top:5px}.row{display:flex;gap:10px}.row button{flex:1}.secondary{background:white;border:1px solid #777;border-radius:18px;padding:9px;cursor:pointer;margin-top:11px}.message{color:#b12704;font-size:14px;min-height:18px}.order{border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0;font-size:14px}.hide{display:none}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.cart{position:static}.nav-btn{margin-left:auto}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Mini<span>Mart</span></div>
+    <div class="search"><input id="search" placeholder="Search products" /><button onclick="renderProducts()">Search</button></div>
+    <button class="nav-btn" id="accountButton" onclick="openAccount()">Hello, sign in<br><b>Account</b></button>
+    <button class="nav-btn" onclick="document.querySelector('.cart').scrollIntoView()">🛒 Cart (<span id="cartCount">0</span>)</button>
+  </header>
+  <main>
+    <section class="hero"><h1>Welcome to MiniMart</h1><p>A simple e-commerce project: products, cart, login, and order processing.</p></section>
+    <div class="layout"><section><h2>Products</h2><div class="products" id="products"></div></section><aside class="cart"><h2>Your Cart</h2><div id="cartItems"></div><div class="total">Total: ₹<span id="total">0</span></div><button class="primary" onclick="checkout()">Proceed to Checkout</button><button class="secondary" style="width:100%" onclick="showOrders()">My Orders</button></aside></div>
+  </main>
+  <dialog id="authDialog"><h2 id="authTitle">Login</h2><div class="message" id="authMessage"></div><label>Name <input id="name" placeholder="Only for new account" /></label><label>Email <input id="email" type="email" placeholder="example@gmail.com" /></label><label>Password <input id="password" type="password" placeholder="Minimum 4 characters" /></label><div class="row"><button class="primary" id="authSubmit" onclick="submitAuth()">Login</button><button class="secondary" onclick="closeDialog('authDialog')">Cancel</button></div><button class="secondary" style="width:100%" onclick="toggleAuth()" id="switchAuth">New here? Create account</button></dialog>
+  <dialog id="ordersDialog"><h2>My Orders</h2><div id="orders"></div><button class="secondary" style="width:100%" onclick="closeDialog('ordersDialog')">Close</button></dialog>
+  <script>
+    const products = [
+      {id:1,name:'Running Shoes',price:1599,desc:'Comfortable shoes for everyday use.',image:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=500&q=80'},
+      {id:2,name:'Wireless Headphones',price:2299,desc:'Clear sound and long battery life.',image:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80'},
+      {id:3,name:'Smart Watch',price:2999,desc:'Track time, steps, and notifications.',image:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80'},
+      {id:4,name:'Cotton T-Shirt',price:499,desc:'Soft cotton t-shirt, regular fit.',image:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=500&q=80'},
+      {id:5,name:'Travel Backpack',price:1299,desc:'Strong backpack with multiple pockets.',image:'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=500&q=80'},
+      {id:6,name:'Mobile Phone',price:14999,desc:'Fast and reliable smartphone.',image:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=500&q=80'}
+    ];
+    let cart = JSON.parse(localStorage.getItem('minimart_cart') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('minimart_currentUser') || 'null');
+    let isRegister = false;
+    function saveCart(){localStorage.setItem('minimart_cart',JSON.stringify(cart));}
+    function renderProducts(){ const q=document.getElementById('search').value.toLowerCase(); const found=products.filter(p=>p.name.toLowerCase().includes(q)); document.getElementById('products').innerHTML=found.map(p=>`<article class="card"><img src="${p.image}" alt="${p.name}"><h3>${p.name}</h3><p>${p.desc}</p><div class="price">₹${p.price}</div><button onclick="addToCart(${p.id})">Add to Cart</button></article>`).join('') || '<p>No products found.</p>'; }
+    function addToCart(id){const item=cart.find(x=>x.id===id); if(item)item.qty++; else cart.push({...products.find(p=>p.id===id),qty:1}); saveCart();renderCart();}
+    function renderCart(){document.getElementById('cartCount').textContent=cart.reduce((a,x)=>a+x.qty,0);document.getElementById('cartItems').innerHTML=cart.length?cart.map(x=>`<div class="cart-item"><img src="${x.image}" alt=""><div><b>${x.name}</b><br>₹${x.price} × ${x.qty}<br><button class="remove" onclick="removeItem(${x.id})">Remove</button></div></div>`).join(''):'<p class="empty">Your cart is empty.</p>';document.getElementById('total').textContent=cart.reduce((a,x)=>a+x.price*x.qty,0);}
+    function removeItem(id){cart=cart.filter(x=>x.id!==id);saveCart();renderCart();}
+    function openAccount(){if(currentUser){alert('Logged in as '+currentUser.name);return;} document.getElementById('authDialog').showModal();}
+    function toggleAuth(){isRegister=!isRegister;document.getElementById('authTitle').textContent=isRegister?'Create Account':'Login';document.getElementById('authSubmit').textContent=isRegister?'Register':'Login';document.getElementById('switchAuth').textContent=isRegister?'Already have an account? Login':'New here? Create account';document.getElementById('name').parentElement.classList.toggle('hide',!isRegister);document.getElementById('authMessage').textContent='';}
+    function submitAuth(){const name=document.getElementById('name').value.trim(),email=document.getElementById('email').value.trim(),password=document.getElementById('password').value, msg=document.getElementById('authMessage');let users=JSON.parse(localStorage.getItem('minimart_users')||'[]');if(!email||password.length<4){msg.textContent='Enter a valid email and a password of at least 4 characters.';return;}if(isRegister){if(!name){msg.textContent='Please enter your name.';return;}if(users.some(u=>u.email===email)){msg.textContent='This email is already registered.';return;}currentUser={name,email,password};users.push(currentUser);localStorage.setItem('minimart_users',JSON.stringify(users));}else{currentUser=users.find(u=>u.email===email&&u.password===password);if(!currentUser){msg.textContent='Email or password is incorrect. Create an account first.';return;}}localStorage.setItem('minimart_currentUser',JSON.stringify(currentUser));document.getElementById('accountButton').innerHTML='Hello, '+currentUser.name+'<br><b>Account</b>';closeDialog('authDialog');}
+    function checkout(){if(!cart.length){alert('Your cart is empty. Add a product first.');return;}if(!currentUser){alert('Please login or register before placing an order.');openAccount();return;}const orders=JSON.parse(localStorage.getItem('minimart_orders')||'[]');orders.unshift({id:'ORD'+Date.now(),date:new Date().toLocaleString(),user:currentUser.email,items:cart,total:cart.reduce((a,x)=>a+x.price*x.qty,0),status:'Order placed'});localStorage.setItem('minimart_orders',JSON.stringify(orders));cart=[];saveCart();renderCart();alert('Success! Your order has been placed.');showOrders();}
+    function showOrders(){if(!currentUser){alert('Please login to see orders.');openAccount();return;}const orders=JSON.parse(localStorage.getItem('minimart_orders')||'[]').filter(o=>o.user===currentUser.email);document.getElementById('orders').innerHTML=orders.length?orders.map(o=>`<div class="order"><b>${o.id}</b><br>${o.date}<br>${o.items.map(i=>i.name+' × '+i.qty).join(', ')}<br><b>Total: ₹${o.total}</b><br>Status: ${o.status}</div>`).join(''):'<p>No orders yet.</p>';document.getElementById('ordersDialog').showModal();}
+    function closeDialog(id){document.getElementById(id).close();}
+    renderProducts();renderCart();if(currentUser)document.getElementById('accountButton').innerHTML='Hello, '+currentUser.name+'<br><b>Account</b>';
+  </script>
+</body>
+</html>
